@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Modul Struktur</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#16213a; --panel2:#1b2947; --teks:#e8eefc;
+    --redup:#9db0d4; --aksen:#f5b53f; --aksen2:#38bdf8; --garis:#2a3a5f;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:
+    radial-gradient(900px 500px at 85% -10%,#1e3a5f 0,transparent 60%),
+    radial-gradient(700px 450px at -10% 110%,#3a2c10 0,transparent 55%),var(--bg);
+    color:var(--teks);min-height:100vh}
+  header{max-width:1180px;margin:0 auto;padding:28px 20px 6px}
+  h1{margin:0;font-size:clamp(24px,4vw,36px);letter-spacing:.2px}
+  h1 .aksen{color:var(--aksen)}
+  .sub{color:var(--redup);margin:8px 0 0;max-width:760px;line-height:1.55}
+  main{max-width:1180px;margin:0 auto;padding:20px;display:grid;
+    grid-template-columns:360px 1fr;gap:18px;align-items:start}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  .kartu{background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--garis);border-radius:var(--radius);padding:20px;
+    box-shadow:0 14px 34px rgba(0,0,0,.35)}
+  .kartu h2{margin:0 0 14px;font-size:16px;text-transform:uppercase;
+    letter-spacing:.12em;color:var(--aksen)}
+  label{display:block;font-size:13px;color:var(--redup);margin:14px 0 6px}
+  label:first-of-type{margin-top:0}
+  input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--garis);
+    background:#0d1730;color:var(--teks);font-size:16px;outline:none}
+  input:focus,select:focus{border-color:var(--aksen2)}
+  .dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .preset{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .preset button,.tombol{background:#0d1730;color:var(--teks);border:1px solid var(--garis);
+    border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px}
+  .preset button:hover,.tombol:hover{border-color:var(--aksen);color:var(--aksen)}
+  .tombol.utama{background:var(--aksen);color:#201503;border-color:var(--aksen);font-weight:700}
+  .tombol.utama:hover{color:#201503;filter:brightness(1.07)}
+  .hasil-utama{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+  .kolom-besar{font-size:clamp(38px,6vw,58px);font-weight:800;color:var(--aksen);line-height:1}
+  .label-kecil{color:var(--redup);font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+  .grid-hasil{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin-top:16px}
+  .kotak{background:#0d1730;border:1px solid var(--garis);border-radius:12px;padding:14px}
+  .kotak .nama{color:var(--redup);font-size:12.5px;line-height:1.4;min-height:34px}
+  .kotak .nilai{font-size:23px;font-weight:750;margin-top:4px}
+  .kotak .ket{color:var(--redup);font-size:12.5px;margin-top:3px}
+  .rincian{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 22px;
+    margin-top:6px;font-size:14.5px}
+  .rincian div{display:flex;justify-content:space-between;gap:12px;
+    border-bottom:1px dashed var(--garis);padding:7px 0}
+  .rincian span{color:var(--redup)}
+  ul.catatan{margin:8px 0 0;padding-left:19px;color:var(--redup);line-height:1.6;font-size:14px}
+  .peringatan{border-left:4px solid var(--aksen);background:rgba(245,181,63,.09);
+    padding:12px 14px;border-radius:0 12px 12px 0;color:#f3ddae;font-size:14px;line-height:1.55}
+  .baris-tombol{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  svg{width:100%;height:auto;display:block}
+  footer{max-width:1180px;margin:0 auto;padding:4px 20px 30px;color:var(--redup);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kalkulator <span class="aksen">Modul Struktur</span></h1>
+  <p class="sub">Estimasi awal ukuran kolom, balok, sloof, dan pelat beton bertulang
+  dari modul grid dan jumlah lantai. Contoh modul 5×8 m artinya kolom utama
+  berjarak 5 m pada satu arah dan 8 m pada arah lainnya.</p>
+</header>
+
+<main>
+  <section class="kartu" aria-label="Masukan">
+    <h2>Masukan</h2>
+    <div class="dua">
+      <div>
+        <label for="modul_x">Modul X (m)</label>
+        <input id="modul_x" type="number" min="2" max="15" step="0.5" value="5">
+      </div>
+      <div>
+        <label for="modul_y">Modul Y (m)</label>
+        <input id="modul_y" type="number" min="2" max="15" step="0.5" value="8">
+      </div>
+    </div>
+    <div class="preset" aria-label="Preset modul">
+      <button type="button" data-preset="5,8">5×8</button>
+      <button type="button" data-preset="8,8">8×8</button>
+      <button type="button" data-preset="6,6">6×6</button>
+      <button type="button" data-preset="4,6">4×6</button>
+      <button type="button" data-preset="6,9">6×9</button>
+    </div>
+    <div class="dua">
+      <div>
+        <label for="lantai">Jumlah lantai</label>
+        <input id="lantai" type="number" min="1" max="30" step="1" value="3">
+      </div>
+      <div>
+        <label for="tinggi_lantai">Tinggi antarlantai (m)</label>
+        <input id="tinggi_lantai" type="number" min="2.6" max="10" step="0.1" value="4">
+      </div>
+    </div>
+    <label for="fungsi">Fungsi bangunan</label>
+    <select id="fungsi">
+      <option value="hunian">Hunian / apartemen</option>
+      <option value="kantor" selected>Kantor</option>
+      <option value="pendidikan">Pendidikan</option>
+      <option value="komersial">Komersial / mal</option>
+      <option value="parkir">Parkir</option>
+    </select>
+    <div class="dua">
+      <div>
+        <label for="bentuk_kolom">Bentuk kolom</label>
+        <select id="bentuk_kolom">
+          <option value="bulat" selected>Bulat</option>
+          <option value="persegi">Persegi</option>
+        </select>
+      </div>
+      <div>
+        <label for="fc">Mutu beton f′c (MPa)</label>
+        <select id="fc">
+          <option>20</option><option>25</option>
+          <option selected>30</option><option>35</option><option>40</option>
+        </select>
+      </div>
+    </div>
+
+    <h2 style="margin-top:26px">Diagram modul</h2>
+    <svg id="diagram" viewBox="0 0 320 240" role="img" aria-label="Diagram satu modul grid"></svg>
+  </section>
+
+  <section style="display:grid;gap:18px">
+    <div class="kartu" aria-label="Hasil">
+      <h2>Hasil estimasi awal</h2>
+      <div class="hasil-utama">
+        <div>
+          <div class="label-kecil">Kolom interior</div>
+          <div class="kolom-besar" id="kolom_interior">—</div>
+        </div>
+        <div>
+          <div class="label-kecil">Kolom tepi</div>
+          <div style="font-size:26px;font-weight:750" id="kolom_tepi">—</div>
+        </div>
+        <div>
+          <div class="label-kecil">Kolom sudut</div>
+          <div style="font-size:26px;font-weight:750" id="kolom_sudut">—</div>
+        </div>
+      </div>
+      <div class="grid-hasil" id="grid_hasil"></div>
+      <div class="baris-tombol">
+        <button class="tombol utama" id="salin" type="button">Salin ringkasan</button>
+        <button class="tombol" id="cetak" type="button">Cetak</button>
+      </div>
+    </div>
+
+    <div class="kartu" aria-label="Rincian hitungan">
+      <h2>Rincian hitungan</h2>
+      <div class="rincian" id="rincian"></div>
+      <ul class="catatan" id="catatan"></ul>
+    </div>
+
+    <div class="peringatan">
+      Ini estimasi awal untuk tahap konsep dan gambar arsitektur, bukan desain
+      struktur final. Ukuran akhir, tulangan, fondasi, dan ketahanan gempa tetap
+      harus dihitung perencana struktur berdasarkan SNI yang berlaku.
+    </div>
+  </section>
+</main>
+
+<footer>Aplikasi lokal Rust tanpa dependensi eksternal · berjalan hanya di komputer ini (127.0.0.1)</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const kolomMasukan = ["modul_x","modul_y","lantai","tinggi_lantai","fungsi","bentuk_kolom","fc"];
+let hasilTerakhir = null;
+let timer = null;
+
+function angka(v, digit=1){
+  return Number(v).toLocaleString("id-ID",{minimumFractionDigits:digit,maximumFractionDigits:digit});
+}
+
+function gambarDiagram(){
+  const x = Math.max(2, parseFloat($("modul_x").value) || 5);
+  const y = Math.max(2, parseFloat($("modul_y").value) || 8);
+  const bulat = $("bentuk_kolom").value === "bulat";
+  const skala = Math.min(230 / x, 150 / y);
+  const w = x * skala, h = y * skala;
+  const ox = (320 - w) / 2, oy = 34;
+  const kolom = (cx, cy) => bulat
+    ? `<circle cx="${cx}" cy="${cy}" r="11" fill="#f5b53f" stroke="#0f172a" stroke-width="2"/>`
+    : `<rect x="${cx-10}" y="${cy-10}" width="20" height="20" fill="#f5b53f" stroke="#0f172a" stroke-width="2"/>`;
+  $("diagram").innerHTML = `
+    <rect x="${ox}" y="${oy}" width="${w}" height="${h}" fill="rgba(56,189,248,.10)"
+      stroke="#38bdf8" stroke-width="2"/>
+    <line x1="${ox}" y1="${oy + h/2}" x2="${ox + w}" y2="${oy + h/2}"
+      stroke="#9db0d4" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="${ox + w/2}" y="${oy + h/2 - 8}" fill="#9db0d4" font-size="11"
+      text-anchor="middle">balok anak</text>
+    ${kolom(ox, oy)}${kolom(ox + w, oy)}${kolom(ox, oy + h)}${kolom(ox + w, oy + h)}
+    <text x="${ox + w/2}" y="${oy - 12}" fill="#e8eefc" font-size="14" text-anchor="middle">${angka(x)} m</text>
+    <text x="${ox - 12}" y="${oy + h/2}" fill="#e8eefc" font-size="14" text-anchor="middle"
+      transform="rotate(-90 ${ox - 12} ${oy + h/2})">${angka(y)} m</text>
+    <text x="160" y="${oy + h + 30}" fill="#9db0d4" font-size="12" text-anchor="middle">
+      satu modul · area tributari kolom interior ${angka(x*y)} m²</text>`;
+}
+
+async function hitung(){
+  const params = new URLSearchParams();
+  for (const id of kolomMasukan) params.set(id, $(id).value);
+  gambarDiagram();
+  try{
+    const respons = await fetch("/api/hitung?" + params.toString());
+    const h = await respons.json();
+    hasilTerakhir = h;
+    $("kolom_interior").textContent = h.kolom_interior;
+    $("kolom_tepi").textContent = h.kolom_tepi;
+    $("kolom_sudut").textContent = h.kolom_sudut;
+
+    const panjang = Math.max(h.modul_x, h.modul_y);
+    const pendek = Math.min(h.modul_x, h.modul_y);
+    const kotak = [
+      ["Balok induk bentang " + angka(panjang) + " m", h.balok_induk, "lebar × tinggi"],
+      ["Balok rangka bentang " + angka(pendek) + " m", h.balok_pendek, "lebar × tinggi"],
+      ["Balok anak bentang " + angka(pendek) + " m", h.balok_anak, "di tengah bentang panjang"],
+      ["Balok atap bentang " + angka(panjang) + " m", h.balok_atap, "lebar × tinggi"],
+      ["Sloof bentang " + angka(panjang) + " m", h.sloof_panjang, "pengikat fondasi"],
+      ["Sloof bentang " + angka(pendek) + " m", h.sloof_pendek, "pengikat fondasi"],
+      ["Pelat lantai", h.tebal_pelat_cm + " cm", "tebal awal"],
+    ];
+    $("grid_hasil").innerHTML = kotak.map(([nama,nilai,ket]) =>
+      `<div class="kotak"><div class="nama">${nama}</div>
+       <div class="nilai">${nilai}</div><div class="ket">${ket}</div></div>`).join("");
+
+    const rincian = [
+      ["Area tributari kolom interior", angka(h.area_tributari) + " m²"],
+      ["Beban terfaktor per lantai", angka(h.beban_per_lantai_kn,0) + " kN (" + angka(h.beban_per_lantai_ton,0) + " ton)"],
+      ["Beban aksial total Pu", angka(h.pu_total_kn,0) + " kN (" + angka(h.pu_total_ton,0) + " ton)"],
+      ["Luas penampang kolom perlu", angka(h.ag_perlu_cm2,0) + " cm²"],
+      ["Ukuran kolom mentah", angka(h.ukuran_mentah_cm) + " cm"],
+      ["Jumlah lantai", h.lantai],
+    ];
+    $("rincian").innerHTML = rincian.map(([nama,nilai]) =>
+      `<div><span>${nama}</span><strong>${nilai}</strong></div>`).join("");
+    $("catatan").innerHTML = h.catatan.map(c => `<li>${c}</li>`).join("");
+  }catch(e){
+    $("kolom_interior").textContent = "server lokal tidak merespons";
+  }
+}
+
+function jadwalkan(){
+  clearTimeout(timer);
+  timer = setTimeout(hitung, 120);
+}
+for (const id of kolomMasukan){
+  $(id).addEventListener("input", jadwalkan);
+  $(id).addEventListener("change", jadwalkan);
+}
+document.querySelectorAll("[data-preset]").forEach(tombol => {
+  tombol.addEventListener("click", () => {
+    const [x,y] = tombol.dataset.preset.split(",");
+    $("modul_x").value = x;
+    $("modul_y").value = y;
+    hitung();
+  });
+});
+$("cetak").addEventListener("click", () => window.print());
+$("salin").addEventListener("click", async () => {
+  if (!hasilTerakhir) return;
+  const h = hasilTerakhir;
+  const teks =
+`Estimasi awal struktur modul ${angka(h.modul_x)}×${angka(h.modul_y)} m, ${h.lantai} lantai
+Kolom interior ${h.kolom_interior}, tepi ${h.kolom_tepi}, sudut ${h.kolom_sudut}
+Balok induk ${h.balok_induk}, balok rangka pendek ${h.balok_pendek}, balok anak ${h.balok_anak}, balok atap ${h.balok_atap}
+Sloof panjang ${h.sloof_panjang}, sloof pendek ${h.sloof_pendek}, pelat ${h.tebal_pelat_cm} cm
+Catatan: estimasi konsep, bukan desain struktur final.`;
+  try{
+    await navigator.clipboard.writeText(teks);
+    $("salin").textContent = "Ringkasan tersalin";
+    setTimeout(() => $("salin").textContent = "Salin ringkasan", 1800);
+  }catch(e){
+    alert(teks);
+  }
+});
+hitung();
+</script>
+</body>
+</html>
