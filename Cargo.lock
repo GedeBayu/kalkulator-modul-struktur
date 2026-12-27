@@ -4,4 +4,4 @@ version = 4
 
 [[package]]
 name = "kalkulator-modul-struktur"
-version = "0.1.0"
+version = "0.1.1"

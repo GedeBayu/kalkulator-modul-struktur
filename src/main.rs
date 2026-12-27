@@ -418,9 +418,18 @@ fn tangani_koneksi(mut stream: TcpStream) {
 
 fn buka_browser(url: &str) {
     #[cfg(target_os = "windows")]
-    let _ = std::process::Command::new("cmd")
-        .args(["/C", "start", "", url])
-        .spawn();
+    {
+        // rundll32 FileProtocolHandler paling andal membuka browser bawaan;
+        // cmd start jadi cadangan bila spawn-nya gagal.
+        let hasil = std::process::Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", url])
+            .spawn();
+        if hasil.is_err() {
+            let _ = std::process::Command::new("cmd")
+                .args(["/C", "start", "", url])
+                .spawn();
+        }
+    }
     #[cfg(target_os = "macos")]
     let _ = std::process::Command::new("open").arg(url).spawn();
     #[cfg(all(unix, not(target_os = "macos")))]
@@ -456,19 +465,44 @@ fn main() {
         i += 1;
     }
 
-    let alamat = format!("127.0.0.1:{port}");
-    let pendengar = match TcpListener::bind(&alamat) {
-        Ok(p) => p,
-        Err(e) => {
-            eprintln!("Tidak bisa membuka {alamat}: {e}");
-            eprintln!("Coba port lain, misalnya: --port 8790");
+    // Bila port bawaan sedang dipakai (mis. klik dua kali saat instance
+    // pertama masih jalan), coba port berikutnya sampai dapat yang bebas,
+    // supaya jendela tidak langsung tertutup tanpa penjelasan.
+    let mut pendengar = None;
+    let mut port_terpakai = port;
+    let mut galat_terakhir = None;
+    for calon in port..=port.saturating_add(20) {
+        match TcpListener::bind(format!("127.0.0.1:{calon}")) {
+            Ok(p) => {
+                pendengar = Some(p);
+                port_terpakai = calon;
+                break;
+            }
+            Err(e) => galat_terakhir = Some(e),
+        }
+    }
+    let pendengar = match pendengar {
+        Some(p) => p,
+        None => {
+            eprintln!(
+                "Tidak bisa membuka port {port} sampai {}: {}",
+                port.saturating_add(20),
+                galat_terakhir.map(|e| e.to_string()).unwrap_or_default()
+            );
+            eprintln!("Tekan Enter untuk menutup jendela ini.");
+            let mut baris = String::new();
+            let _ = std::io::stdin().read_line(&mut baris);
             std::process::exit(1);
         }
     };
 
-    let url = format!("http://{alamat}");
+    let url = format!("http://127.0.0.1:{port_terpakai}");
     println!("Kalkulator Modul Struktur berjalan di {url}");
-    println!("Tekan Ctrl+C untuk berhenti.");
+    if port_terpakai != port {
+        println!("Port {port} sedang dipakai, jadi memakai port {port_terpakai}.");
+    }
+    println!("Panel web dibuka di browser. Bila tidak terbuka, buka alamat di atas manual.");
+    println!("Jangan tutup jendela ini selama panel dipakai. Tekan Ctrl+C untuk berhenti.");
     if !tanpa_browser {
         buka_browser(&url);
     }

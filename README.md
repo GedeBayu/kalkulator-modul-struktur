@@ -19,13 +19,13 @@ Versi siap pakai ada di halaman
 [Releases](https://github.com/GedeBayu/kalkulator-modul-struktur/releases/latest),
 tidak perlu memasang Rust.
 
-Windows: unduh `kalkulator-modul-struktur-v0.1.0-windows-x64.zip`, ekstrak,
+Windows: unduh `kalkulator-modul-struktur-v0.1.1-windows-x64.zip`, ekstrak,
 lalu klik dua kali `kalkulator-modul-struktur.exe`. Panel web terbuka
 otomatis di <http://127.0.0.1:8787>. Tutup jendela konsolnya untuk
 berhenti. Karena exe belum ditandatangani digital, Windows SmartScreen
 mungkin menampilkan peringatan — pilih **More info** lalu **Run anyway**.
 
-Linux: unduh `kalkulator-modul-struktur-v0.1.0-linux-x64.tar.gz`, ekstrak,
+Linux: unduh `kalkulator-modul-struktur-v0.1.1-linux-x64.tar.gz`, ekstrak,
 lalu jalankan `./kalkulator-modul-struktur`.
 
 ## Menjalankan dari kode sumber
